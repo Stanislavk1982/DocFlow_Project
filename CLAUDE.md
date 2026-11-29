@@ -23,4 +23,4 @@ in an interview. Prefer clarity over cleverness.
 - No secrets in repo; use .env / user-secrets.
 
 ## Current phase
-Phase 1 (Phase 0 done; update this line as phases complete).
+Phase 2 (Phases 0-1 done; update this line as phases complete).
