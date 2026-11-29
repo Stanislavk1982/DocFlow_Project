@@ -14,6 +14,17 @@ Content-Type: application/pdf
 < ../../samples/sample.pdf
 --DocFlowBoundary--
 
+> {% client.global.set("documentId", response.body.id); %}
+
+### Get the uploaded document (run a few seconds after upload: status becomes Processed)
+GET {{Api_HostAddress}}/documents/{{documentId}}
+
+### Latest documents
+GET {{Api_HostAddress}}/documents?take=20
+
+### Not found (404 ProblemDetails)
+GET {{Api_HostAddress}}/documents/00000000-0000-0000-0000-000000000001
+
 ### Validation error: empty file (400 ProblemDetails)
 POST {{Api_HostAddress}}/documents
 Content-Type: multipart/form-data; boundary=DocFlowBoundary

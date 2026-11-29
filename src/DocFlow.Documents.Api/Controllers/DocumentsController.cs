@@ -4,6 +4,7 @@ using DocFlow.Documents.Api.Models;
 using DocFlow.Documents.Api.Persistence;
 using MassTransit;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DocFlow.Documents.Api.Controllers;
 
@@ -16,6 +17,7 @@ public class DocumentsController(
     ILogger<DocumentsController> logger) : ControllerBase
 {
     public const long MaxFileSizeBytes = 10 * 1024 * 1024;
+    public const int MaxPageSize = 100;
 
     // Whole multipart request: the file plus some room for boundaries and headers.
     private const long MaxRequestSizeBytes = MaxFileSizeBytes + 64 * 1024;
@@ -70,5 +72,41 @@ public class DocumentsController(
             document.Id, document.FileName, document.SizeBytes, document.CorrelationId);
 
         return Accepted($"/documents/{document.Id}", DocumentResponse.FromEntity(document));
+    }
+
+    /// <summary>Latest documents first.</summary>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<DocumentResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> List([FromQuery] int take = 50, CancellationToken cancellationToken = default)
+    {
+        if (take is < 1 or > MaxPageSize)
+        {
+            ModelState.AddModelError(nameof(take), $"take must be between 1 and {MaxPageSize}.");
+            return ValidationProblem(ModelState);
+        }
+
+        // AsNoTracking: read-only query, no change tracking overhead.
+        var documents = await db.Documents
+            .AsNoTracking()
+            .OrderByDescending(d => d.UploadedAtUtc)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+        return Ok(documents.Select(DocumentResponse.FromEntity).ToList());
+    }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<DocumentResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var document = await db.Documents
+            .AsNoTracking()
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
+
+        return document is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: $"Document {id} not found.")
+            : Ok(DocumentResponse.FromEntity(document));
     }
 }
