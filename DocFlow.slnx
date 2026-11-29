@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DocFlow.Audit.Worker/DocFlow.Audit.Worker.csproj" />
+    <Project Path="src/DocFlow.Contracts/DocFlow.Contracts.csproj" />
+    <Project Path="src/DocFlow.Documents.Api/DocFlow.Documents.Api.csproj" />
+    <Project Path="src/DocFlow.Processing.Worker/DocFlow.Processing.Worker.csproj" />
+    <Project Path="src/DocFlow.Shared/DocFlow.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DocFlow.Documents.Api.Tests/DocFlow.Documents.Api.Tests.csproj" />
+    <Project Path="tests/DocFlow.IntegrationTests/DocFlow.IntegrationTests.csproj" />
+    <Project Path="tests/DocFlow.Processing.Worker.Tests/DocFlow.Processing.Worker.Tests.csproj" />
+  </Folder>
+</Solution>
