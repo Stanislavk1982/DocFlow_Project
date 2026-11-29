@@ -1,4 +1,13 @@
+using DocFlow.Documents.Api.Persistence;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Full connection string (with password) comes from user-secrets / env vars, never from appsettings.
+var connectionString = builder.Configuration.GetConnectionString("DocumentsDb")
+    ?? throw new InvalidOperationException(
+        "Connection string 'DocumentsDb' is missing. Set it with dotnet user-secrets (see README).");
+builder.Services.AddDbContext<DocumentsDbContext>(options => options.UseSqlServer(connectionString));
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
