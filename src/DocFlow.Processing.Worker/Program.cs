@@ -1,7 +1,8 @@
-using DocFlow.Processing.Worker;
+using DocFlow.Shared.Messaging;
 
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddHostedService<Worker>();
+
+builder.Services.AddDocFlowMassTransit(builder.Configuration, _ => { });
 
 var host = builder.Build();
 host.Run();

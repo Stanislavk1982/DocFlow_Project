@@ -1,4 +1,5 @@
 using DocFlow.Documents.Api.Persistence;
+using DocFlow.Shared.Messaging;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,8 @@ var connectionString = builder.Configuration.GetConnectionString("DocumentsDb")
     ?? throw new InvalidOperationException(
         "Connection string 'DocumentsDb' is missing. Set it with dotnet user-secrets (see README).");
 builder.Services.AddDbContext<DocumentsDbContext>(options => options.UseSqlServer(connectionString));
+
+builder.Services.AddDocFlowMassTransit(builder.Configuration, _ => { });
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
