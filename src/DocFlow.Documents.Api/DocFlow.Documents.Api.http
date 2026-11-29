@@ -1,3 +1,25 @@
 @Api_HostAddress = http://localhost:5148
 
+### Liveness
 GET {{Api_HostAddress}}/health
+
+### Upload a document (202 Accepted, Location header points to the document)
+POST {{Api_HostAddress}}/documents
+Content-Type: multipart/form-data; boundary=DocFlowBoundary
+
+--DocFlowBoundary
+Content-Disposition: form-data; name="file"; filename="sample.pdf"
+Content-Type: application/pdf
+
+< ../../samples/sample.pdf
+--DocFlowBoundary--
+
+### Validation error: empty file (400 ProblemDetails)
+POST {{Api_HostAddress}}/documents
+Content-Type: multipart/form-data; boundary=DocFlowBoundary
+
+--DocFlowBoundary
+Content-Disposition: form-data; name="file"; filename="empty.pdf"
+Content-Type: application/pdf
+
+--DocFlowBoundary--

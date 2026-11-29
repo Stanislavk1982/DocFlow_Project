@@ -1,6 +1,7 @@
 using DocFlow.Documents.Api.Persistence;
 using DocFlow.Shared.Messaging;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,9 @@ var connectionString = builder.Configuration.GetConnectionString("DocumentsDb")
 builder.Services.AddDbContext<DocumentsDbContext>(options => options.UseSqlServer(connectionString));
 
 builder.Services.AddDocFlowMassTransit(builder.Configuration, _ => { });
+
+// Abstraction over "now", replaceable in tests.
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -23,7 +27,8 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi();           // /openapi/v1.json
+    app.MapScalarApiReference(); // /scalar: interactive API UI, dev only
 }
 
 app.UseHttpsRedirection();
